@@ -1,0 +1,49 @@
+# ПЕЧАТЬ 10 — ПУЛЬС
+# Сердце бьётся, но лекарь слушает не туда.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pulse-page
+  labels:
+    quest: seal-10
+data:
+  index.html: |
+    <html><body style="background:#0a0a0a;color:#33ff33;font-family:monospace;padding:2em">
+    <h1>ПЕЧАТЬ 10 СНЯТА</h1>
+    <p>ФРАГМЕНТ X: echo</p>
+    <p>KUBE</p></body></html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pulse
+  labels:
+    quest: seal-10
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pulse
+  template:
+    metadata:
+      labels:
+        app: pulse
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: page
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: page
+          configMap:
+            name: pulse-page
